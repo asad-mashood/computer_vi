@@ -54,24 +54,26 @@ All experimental parameters are deterministically anchored to registration numbe
 
 ```mermaid
 flowchart LR
-    X["Input Image<br/>3 × 32 × 32"]
+    X["Input Image (3 x 32 x 32)"]
 
-    subgraph Model_A ["Model A: 3-Block CNN (101,444 params)"]
-        direction LR
-        C1["Conv 3×3 (3→32)<br/>ReLU + MaxPool 2×2"] --> C2["Conv 3×3 (32→64)<br/>ReLU + MaxPool 2×2"]
-        C2 --> C3["Conv 3×3 (64→128)<br/>ReLU + MaxPool 2×2"]
-        C3 --> CF["Flatten (2048)<br/>Linear → 4 logits"]
+    subgraph CNN ["Model A: 3-Block CNN (101,444 params)"]
+        C1["Conv 3x3 (3 -> 32) + ReLU + MaxPool"]
+        C2["Conv 3x3 (32 -> 64) + ReLU + MaxPool"]
+        C3["Conv 3x3 (64 -> 128) + ReLU + MaxPool"]
+        CF["Flatten (2048) -> Linear (4)"]
+        C1 --> C2 --> C3 --> CF
     end
 
-    subgraph Model_B ["Model B: Mini-ViT (29,284 params)"]
-        direction LR
-        P1["PatchEmbed 4×4<br/>64 tokens × D=32"] --> P2["Prepend [CLS] + E_pos<br/>(65 × 32)"]
-        P2 --> P3["2× Transformer Encoder<br/>(2 Heads, MLP×4, GELU)"]
-        P3 --> PF["LayerNorm([CLS])<br/>Linear → 4 logits"]
+    subgraph ViT ["Model B: Mini-ViT (29,284 params)"]
+        P1["PatchEmbed 4x4 (64 tokens x 32)"]
+        P2["Prepend CLS + E_pos (65 x 32)"]
+        P3["2x Encoder (2 Heads, GELU MLP)"]
+        PF["LayerNorm(CLS) -> Linear (4)"]
+        P1 --> P2 --> P3 --> PF
     end
 
-    X --> Model_A
-    X --> Model_B
+    X --> C1
+    X --> P1
 ```
 
 | Architectural Aspect | Model A (`CNN`) | Model B (`Mini-ViT`) | Model B Ablation (`E_pos = 0`) |
@@ -231,7 +233,10 @@ For $4 \times 4$ patches, doubling spatial resolution from $32 \times 32$ to $64
 | **$64 \times 64$** | $16 \times 16$ | `256` | **`65,536`** ($\mathbf{16\times}$) | `257` | **`66,049`** ($\mathbf{15.63\times}$) |
 
 ### 6.2 Part 2 Hand-Trace Verification (`d1 = 3`, `d2 = 9`)
-Using $X = \begin{bmatrix} 3 & 0 \\ 0 & 9 \\ 1 & 1 \end{bmatrix}$, $E = \begin{bmatrix} 1 & 1 \\ 2 & 0 \end{bmatrix}$, $W_Q = I_2$, $W_K = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}$, and $d_k = 2$:
+Using $d_k = 2$ and:
+
+$$X = \begin{bmatrix} 3 & 0 \\ 0 & 9 \\ 1 & 1 \end{bmatrix}, \quad E = \begin{bmatrix} 1 & 1 \\ 2 & 0 \end{bmatrix}, \quad W_Q = I_2, \quad W_K = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}$$
+
 * **Original `E_pos` `[CLS]` softmax weights:** `[0.00001, 0.00005, 0.99989, 0.00005]`
 * **Swapped `E_pos` `[CLS]` softmax weights:** `[0.00000, 0.00001, 0.99996, 0.00002]`
 
