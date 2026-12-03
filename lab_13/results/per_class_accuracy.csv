@@ -1,0 +1,5 @@
+,CNN - original,CNN - shuffled,ViT - original,ViT - shuffled
+airplane,77.6,54.4,76.8,77.6
+automobile,85.6,58.4,83.2,76.8
+bird,65.6,49.6,46.4,48.0
+cat,80.0,52.8,72.0,72.8

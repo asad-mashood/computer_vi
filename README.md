@@ -50,6 +50,7 @@ streamlit run app.py
 | [**Lab 06**](lab%206/) | **SIFT Landmark Recognition & Homography Studio** | Scale-Space DoG, Lowe's Ratio Test, RANSAC Homography, Streamlit Studio | `Streamlit App`, `Docker`, `Telemetry Dashboard` | 🌟 **Flagship** |
 | [**Lab 07**](lab%207/) | **GA Feature Selection for HOG Medical Classification** | Genetic Algorithms, HOG Optimization, DermaMNIST, SVM Classification | `Evolution Curves`, `Radar Analytics` | Completed |
 | [**Lab 12**](lab%2012/) | **CNN Feature Visualization & Parameter Audit** | From-Scratch Conv Pipeline, ReLU Blackout Analysis, Receptive Fields, Filter Redundancy | `12 Benchmark Figures`, `Keras & PyTorch Audits`, `Viva Defense` | Completed |
+| [**Lab 13**](lab_13/) | **Vision Transformer (ViT) vs. CNN** | Inductive Bias, Patch Shuffling, Self-Attention Dynamics, Positional Embedding Ablation | `18 Diagnostic Figures`, `3 PyTorch Checkpoints`, `Robustness Sweeps` | Completed |
 | [**LAB_MID**](LAB_MID/) | **HOG vs SIFT vs ResNet-50 Blood Cell Classification** | Classical vs Deep Vision, BloodMNIST, In-Plane Rotation, Noise Bootstrap, Occlusion Maps | `Interactive Dashboard`, `Visual Gallery` | Completed |
 | [**6_algorithm_comparison**](6_algorithm_comparison/) | **Comparative ML Regression (6 Algorithms) — Dual Market (PKR & USD)** | Linear Regression, Decision Tree, Random Forest, MLP, XGBoost, KNN | `Interactive Web App`, `Pakistan & California Live Demos`, `Handwritten Math`, `Models`, `Report` | Completed |
 
@@ -125,6 +126,12 @@ computer_vi/
 │   ├── CNN_Visualization_Lab_FA23-BAI-039.ipynb # Primary executed notebook
 │   ├── figures/                  # 12 High-resolution diagnostic figures
 │   └── README.md                 # Complete report, audit tables & viva cheat-sheet
+├── lab_13/                       # Lab 13: Vision Transformer (ViT) vs. CNN
+│   ├── Lab13_ViT_vs_CNN_FA23-BAI-039.ipynb # Primary executed notebook (62 cells)
+│   ├── figures/                  # 18 High-resolution attention & Grad-CAM plots
+│   ├── models/                   # 3 Trained PyTorch checkpoints (.pt)
+│   ├── results/                  # Metrics JSON, CSV sweeps & training logs
+│   └── README.md                 # Illustrated comparative study & theoretical checks
 ├── 6_algorithm_comparison/       # Comparative Study of 6 ML Regression Algorithms
 │   ├── index.html                # Master Cross-Market In-Browser App (Pakistan + California)
 │   ├── pakistan.html             # Dedicated Standalone Pakistan Real Estate Predictor (PKR)

@@ -1,0 +1,6 @@
+,CNN,Mini-ViT
+1x1 grid (32px blocks),77.2,69.6
+2x2 grid (16px blocks),56.8,67.8
+4x4 grid (8px blocks),53.8,68.8
+8x8 grid (4px blocks),50.2,69.0
+16x16 grid (2px blocks),41.0,45.6
