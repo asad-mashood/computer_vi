@@ -1,0 +1,3 @@
+Detector Paradigm,mAP@0.50,mAP@0.50:0.95,APsmall,APlarge,False Positives / Image,Inference Speed (FPS)
+Classical ML (Sliding Window + HOG/SVM),,,,,,
+Deep CNN Detector (YOLO11n),,,,,,

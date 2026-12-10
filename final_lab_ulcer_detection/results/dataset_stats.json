@@ -1,0 +1,12 @@
+{
+  "train": {
+    "images": 810,
+    "boxes": 1020,
+    "small_boxes_lt32x32": 274
+  },
+  "val": {
+    "images": 200,
+    "boxes": 252,
+    "small_boxes_lt32x32": 70
+  }
+}
