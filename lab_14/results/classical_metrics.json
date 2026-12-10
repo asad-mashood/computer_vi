@@ -1,0 +1,13 @@
+{
+  "mAP@0.50": 0.00362321519679974,
+  "mAP@0.50:0.95": 0.0004392224136528664,
+  "APsmall": 0.0,
+  "APlarge": 0.0038154674317319713,
+  "False Positives / Image": 4.1,
+  "Inference Speed (FPS)": 0.9829280690661351,
+  "subset_train_images": 150,
+  "subset_test_images": 30,
+  "hard_negatives_mined": 950,
+  "mAP@0.50_before_mining": 0.0016166080258254599,
+  "FP_per_image_before_mining": 24.833333333333332
+}

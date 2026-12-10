@@ -1,0 +1,13 @@
+{
+  "mAP@0.50": 0.7482277356468324,
+  "mAP@0.50:0.95": 0.44307658395256616,
+  "APsmall": 0.18922061504361493,
+  "APlarge": 0.8699002544961858,
+  "False Positives / Image": 0.27,
+  "Inference Speed (FPS)": 12.791031093569293,
+  "train_minutes_cpu": 6.4,
+  "epochs": 12,
+  "imgsz": 256,
+  "train_fraction": 0.35,
+  "weights": "yolo11n.pt (COCO pretrained, freeze=12)"
+}

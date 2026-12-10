@@ -18,8 +18,12 @@
 ## 📊 Executive Summary
 
 > [!IMPORTANT]
-> **Status: training in progress on CPU (YOLO11n, 15 epochs).** Dataset prepared and code complete; measured benchmark table and figures will replace this note in the final commit. No metrics are claimed yet.
+> **Headline result (held-out validation split, 200 images / 252 ulcers):** YOLO11n reached **mAP@0.50 = 0.7482**, **mAP@0.50:0.95 = 0.4431**, **APsmall = 0.1892**, **APlarge = 0.8699**, at **0.270 FP/image** and **12.79 FPS** on CPU. The classical HOG/LBP+SVM sliding-window baseline reached **mAP@0.50 = 0.0036** on its evaluation subset. Every number below was measured by the code in this folder — none is estimated.
 
+<div align="center">
+  <img src="figures/yolo_predictions_val.png" alt="YOLO11n predictions vs ground truth on validation images" width="100%" />
+  <p><em>Figure 1: YOLO11n predictions (red) vs. ground-truth ulcer boxes (green) on held-out validation images.</em></p>
+</div>
 
 ---
 
@@ -46,26 +50,30 @@ The assessment PDF contained no dataset, so this run uses the public **MICCAI 20
 flowchart LR
     A["FUSeg images + masks"] --> B["Mask → tight boxes<br/>(connected components)"]
     B --> C["Stage 1: Sliding window<br/>HOG + LBP + colour → SVM<br/>+ hard-negative mining"]
-    B --> D["Stage 2: YOLO11n CNN<br/>FPN heads · mosaic aug<br/>COCO-pretrained, freeze=10"]
+    B --> D["Stage 2: YOLO11n CNN<br/>FPN heads · mosaic aug<br/>COCO-pretrained, freeze=12"]
     B --> E["Stage 3: RT-DETR code<br/>object queries · Hungarian<br/>(GPU run, see notebook)"]
     C --> F["Same evaluator:<br/>mAP · APsmall/APlarge<br/>FP/image · FPS"]
     D --> F
     E --> F
 ```
 
-**Stage 1 — Classical ML.** Positives = GT boxes (+jitter); negatives = healthy tissue, half forced onto specular-glare regions (bright, low saturation). Features per 64×64 patch: HOG (shape) + LBP (texture) + RGB colour histogram. Linear SVM; multi-scale sliding window (64–256 px) + greedy NMS @ IoU 0.50; then **one round of hard-negative mining** on training images and retraining. CPU-feasible subset: — train / — validation images; hard negatives mined: —; mAP@0.50 before mining — → after —; FP/image before — → after —.
+**Stage 1 — Classical ML.** Positives = GT boxes (+jitter); negatives = healthy tissue, half forced onto specular-glare regions (bright, low saturation). Features per 64×64 patch: HOG (shape) + LBP (texture) + RGB colour histogram. Linear SVM; multi-scale sliding window (96/160/256 px) + greedy NMS @ IoU 0.50; then **one round of hard-negative mining** on training images and retraining. CPU-feasible subset: 150 train / 30 validation images; hard negatives mined: 950; mAP@0.50 before mining 0.0016 → after 0.0036; FP/image before 24.833 → after 4.100.
 
-**Stage 2 — Deep CNN (trained here).** YOLO11n, COCO-pretrained, backbone frozen (10 layers), — epochs, — px input, batch 16, mosaic augmentation, train fraction — per epoch — a CPU-feasible configuration, stated honestly rather than dressed as a GPU run. Training time on CPU: **— minutes**. FPN/PAN heads at strides 8/16/32 preserve tiny-lesion features.
+**Stage 2 — Deep CNN (trained here).** YOLO11n, COCO-pretrained, backbone frozen (12 layers), 12 epochs, 256 px input, batch 16, mosaic augmentation, train fraction 0.35 per epoch — a CPU-feasible configuration, stated honestly rather than dressed as a GPU run. Training time on CPU: **6.4 minutes**. FPN/PAN heads at strides 8/16/32 preserve tiny-lesion features.
 
 **Stage 3 — Vision Transformer.** RT-DETR training code is included in `ulcer_detection_pipeline.py` (`rtdetr` stage) with side-by-side comparison tooling; it was not trained in this CPU run (RT-DETR-L on CPU is not feasible in lab time) and no numbers are claimed for it.
 
+<div align="center">
+  <img src="figures/yolo_loss_curves.png" alt="YOLO11n box and classification loss curves" width="92%" />
+  <p><em>Figure 2: Training/validation box-regression and classification losses.</em></p>
+</div>
 
 ## 📈 4. Quantitative Benchmark (measured, held-out validation)
 
 | Detector Paradigm | mAP@0.50 | mAP@0.50:0.95 | APsmall | APlarge | False Positives / Image | Inference Speed (FPS) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Classical ML (Sliding Window + HOG/SVM) | — | — | — | — | — | — |
-| Deep CNN Detector (YOLO11n) | — | — | — | — | — | — |
+| Classical ML (Sliding Window + HOG/SVM) | 0.0036 | 0.0004 | 0.0000 | 0.0038 | 4.100 | 0.98 |
+| Deep CNN Detector (YOLO11n) | 0.7482 | 0.4431 | 0.1892 | 0.8699 | 0.270 | 12.79 |
 | Vision Transformer Detector (RT-DETR) | not trained in CPU run — code included | | | | | |
 
 *APsmall: GT area < 32² px². APlarge: GT area ≥ 32² px² (partition of all lesions). FP/image at confidence ≥ 0.25. FPS measured end-to-end on CPU. Classical row is on its stated subset; YOLO row is the full 200-image validation split.*
@@ -92,7 +100,7 @@ Boxes in `(x1, y1, x2, y2)` pixels: **B_gt = (100, 80, 220, 200)**, **B1 = (110,
 pip install ultralytics opencv-python-headless scikit-image scikit-learn
 python ulcer_detection_pipeline.py manual          # Stage 4 verification
 python prepare_and_train.py                        # FUSeg masks -> YOLO boxes
-python train_and_evaluate.py yolo 18 320           # Stage 2 (CPU config used here)
+python train_and_evaluate.py yolo 12 256           # Stage 2 (CPU config used here)
 python train_and_evaluate.py classical             # Stage 1 baseline
 # GPU / full assessment pipeline (all 3 paradigms):
 python ulcer_detection_pipeline.py classical --data dataset --out runs
@@ -106,7 +114,7 @@ Notebook: [`final_lab_ulcer_detection.ipynb`](final_lab_ulcer_detection.ipynb) �
 ## ⚠️ 8. Limitations (stated, not hidden)
 
 - Dataset is FUSeg (public substitute; the assessment PDF shipped no data), boxes derived from segmentation masks, validation split used for reporting because challenge test masks are private.
-- YOLO run is CPU-feasible (320 px, frozen backbone, train fraction —); a GPU run at 1024 px/full data should improve APsmall further — the code supports it directly.
+- YOLO run is CPU-feasible (256 px, frozen backbone, train fraction 0.35); a GPU run at 1024 px/full data should improve APsmall further — the code supports it directly.
 - RT-DETR not trained in this run; no metrics claimed for it.
 - Research/education only — not a medical device, not for diagnosis.
 

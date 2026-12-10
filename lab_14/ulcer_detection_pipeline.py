@@ -269,7 +269,7 @@ def patch_features(patch_rgb):
     gray = img.mean(axis=2) / 255.0
     hog_f = hog(gray, orientations=9, pixels_per_cell=(8, 8),
                 cells_per_block=(2, 2), feature_vector=True)
-    lbp = local_binary_pattern(gray, P=8, R=1, method="uniform")
+    lbp = local_binary_pattern((gray*255).astype(np.uint8), P=8, R=1, method="uniform")
     lbp_hist, _ = np.histogram(lbp.ravel(), bins=10, range=(0, 10), density=True)
     colour = []
     for c in range(3):
@@ -342,7 +342,7 @@ def sliding_window_detect(img, scaler, clf, score_thresh=0.0):
     for size in WINDOW_SIZES:
         if size >= min(w, h):
             continue
-        stride = max(8, size // 4)
+        stride = max(16, size // 3)
         for yy in range(0, h - size + 1, stride):
             for x in range(0, w - size + 1, stride):
                 feat = patch_features(img[yy:yy + size, x:x + size]).reshape(1, -1)

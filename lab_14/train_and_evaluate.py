@@ -15,13 +15,13 @@ DATA = ROOT / "dataset"
 RESULTS = ROOT / "results"; FIG = ROOT / "figures"
 RESULTS.mkdir(exist_ok=True); FIG.mkdir(exist_ok=True)
 
-def train_yolo(epochs=18, imgsz=320, fraction=0.4):
+def train_yolo(epochs=18, imgsz=320, fraction=0.35):
     from ultralytics import YOLO
     model = YOLO(str(ROOT / "yolo11n.pt"))
     t0 = time.time()
     res = model.train(
         data=str(DATA / "data.yaml"), epochs=epochs, imgsz=imgsz, batch=16, fraction=fraction,
-        freeze=10, mosaic=1.0, copy_paste=0.0, close_mosaic=5,
+        freeze=12, mosaic=1.0, copy_paste=0.0, close_mosaic=5,
         patience=12, seed=42, workers=2, device="cpu", amp=False,
         project=str(ROOT / "runs"), name="yolo11n_ulcer", exist_ok=True,
         plots=True, verbose=True,
@@ -41,7 +41,7 @@ def train_yolo(epochs=18, imgsz=320, fraction=0.4):
     dets, fps = U.ultralytics_predict(model, items)
     metrics = U.evaluate(dets, items, fps=fps)
     metrics.update({"train_minutes_cpu": round(train_min, 1), "epochs": epochs,
-                    "imgsz": imgsz, "train_fraction": fraction, "weights": "yolo11n.pt (COCO pretrained, freeze=10)"})
+                    "imgsz": imgsz, "train_fraction": fraction, "weights": "yolo11n.pt (COCO pretrained, freeze=12)"})
     (RESULTS / "yolo_metrics.json").write_text(json.dumps(metrics, indent=2, default=float))
     print("YOLO METRICS", json.dumps(metrics, indent=2, default=float))
     # prediction grid: 6 val images, GT green / pred red
@@ -58,9 +58,9 @@ def train_yolo(epochs=18, imgsz=320, fraction=0.4):
     canvas.save(FIG / "yolo_predictions_val.png")
     return metrics
 
-def train_classical(max_train=200, max_test=50):
+def train_classical(max_train=150, max_test=30):
     """HOG+LBP+colour SVM, sliding window, hard-negative mining (subset for CPU)."""
-    U.WINDOW_SIZES = [64, 96, 128, 192, 256]
+    U.WINDOW_SIZES = [96, 160, 256]
     train = U.load_split(str(DATA), "train")[:max_train]
     test = U.load_split(str(DATA), "val")[:max_test]
     X, y = U.build_training_patches(train, neg_per_img=4)
@@ -75,7 +75,7 @@ def train_classical(max_train=200, max_test=50):
     m_before = U.evaluate(dets, test, fps=fps)
     # hard negative mining on train subset
     hard = []
-    for it in train[:80]:
+    for it in train[:40]:
         img = U.load_rgb(it["path"])
         for box, score in U.sliding_window_detect(img, scaler, clf):
             if score >= 0.5 and all(U.iou(box, g) < 0.30 for g in it["boxes"]):
